@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="tonal" data-motion="on" data-ground="deep">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#0a0d14">
+  <meta name="description" content="A production-shaped RAG knowledge assistant with hybrid retrieval, cited answers, and a visible ranking trace.">
+  <meta property="og:title" content="Evidence RAG: engineering knowledge assistant">
+  <meta property="og:description" content="Inspect every retrieval step behind a source-grounded answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Evidence RAG: engineering knowledge assistant</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Deal: centred / nav-centre / footer-statement / close-type / space / tonal / initial -->
+  <header class="nav nav--centre">
+    <div class="wrap nav__inner">
+      <a class="skip-link" href="#top">Skip to workspace</a>
+      <a class="brand" href="#top" aria-label="Evidence RAG home">
+        <span class="mark mark--initial" aria-hidden="true">E</span>
+        <span>Evidence RAG</span>
+      </a>
+      <div class="nav__status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="nav-status">Starting index</span>
+      </div>
+      <button class="btn btn--secondary" id="open-ingest" type="button">Add a document</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero product-hero" data-enter>
+      <div class="wrap hero-text">
+        <div class="hero-copy">
+          <p class="eyebrow"><span id="document-count">4</span> documents indexed</p>
+          <h1>RAG knowledge assistant for engineers</h1>
+          <p class="hero__lead">Ask operational questions, inspect the cited passages, and see how dense and keyword retrieval produced the ranking.</p>
+        </div>
+
+        <div class="workspace" role="region" aria-label="RAG query workspace">
+          <aside class="corpus-panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-label">Knowledge base</span>
+                <strong id="chunk-count">Indexing</strong>
+              </div>
+              <button class="icon-button" id="open-ingest-small" type="button" aria-label="Add a document">+</button>
+            </div>
+            <div class="document-list" id="document-list" aria-live="polite"></div>
+            <div class="pipeline">
+              <span class="panel-label">Retrieval pipeline</span>
+              <ol>
+                <li><span>01</span> Dense similarity</li>
+                <li><span>02</span> Keyword relevance</li>
+                <li><span>03</span> Reciprocal rank fusion</li>
+                <li><span>04</span> Evidence-grounded answer</li>
+              </ol>
+            </div>
+          </aside>
+
+          <div class="query-panel">
+            <form class="query-form" id="query-form">
+              <label for="question">Question for the engineering knowledge base</label>
+              <div class="query-row">
+                <textarea id="question" name="question" rows="2" required>Why did checkout latency increase after the catalog deployment?</textarea>
+                <button class="btn btn--primary" type="submit" id="ask-button">Ask knowledge base</button>
+              </div>
+            </form>
+
+            <div class="suggestions" aria-label="Suggested questions">
+              <button type="button" data-question="How should we handle duplicate order events?">Duplicate events</button>
+              <button type="button" data-question="What should I check when token signature validation starts failing?">Token failures</button>
+              <button type="button" data-question="When should a payments canary be rolled back?">Canary rollback</button>
+            </div>
+
+            <div class="answer-state" id="answer-state">
+              <div class="answer-head">
+                <span class="panel-label">Grounded answer</span>
+                <div class="answer-meta"><span id="provider">Offline mode</span><span id="duration"></span></div>
+              </div>
+              <div class="answer" id="answer" aria-live="polite">
+                Submit the question to run hybrid retrieval over the seeded engineering corpus.
+              </div>
+              <div class="result-grid">
+                <section class="sources" aria-labelledby="sources-heading">
+                  <h2 id="sources-heading">Sources</h2>
+                  <div id="sources-list" class="source-list"></div>
+                </section>
+                <section class="trace" aria-labelledby="trace-heading">
+                  <h2 id="trace-heading">Retrieval trace</h2>
+                  <div id="trace-list" class="trace-list"></div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="ingest-dialog">
+    <form id="ingest-form" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <span class="panel-label">Ingestion</span>
+          <h2>Add a document</h2>
+        </div>
+        <button class="icon-button" type="button" id="close-ingest" aria-label="Close document form">×</button>
+      </div>
+      <label for="document-title">Title</label>
+      <input id="document-title" name="title" required autocomplete="off">
+      <label for="document-source">Source</label>
+      <input id="document-source" name="source" autocomplete="off" value="Engineering note">
+      <label for="document-content">Document text</label>
+      <textarea id="document-content" name="content" rows="10" minlength="80" required></textarea>
+      <p class="form-note">Text is chunked, embedded, and added to the active retrieval index.</p>
+      <p class="form-error" id="ingest-error" role="status"></p>
+      <button class="btn btn--primary" type="submit">Index document</button>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

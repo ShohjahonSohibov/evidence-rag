@@ -1,0 +1,30 @@
+[
+  {
+    "id": "2ca0c123-7347-42d9-b659-9c7f0b72b679",
+    "title": "INC-1042: Checkout latency after catalog deployment",
+    "source": "Sample incident report",
+    "content": "On 18 November, checkout p95 latency increased from 420 ms to 2.8 seconds immediately after catalog-service version 3.14 was deployed. The release added a synchronous inventory lookup for every cart line. Traces showed that carts with more than five lines generated repeated inventory calls, while the inventory service itself remained healthy. The team rolled catalog-service back to version 3.13 and latency returned to normal within seven minutes. The permanent correction batches inventory identifiers into a single request and applies a 200 ms timeout with cached availability as the fallback. The follow-up action is to add a load-test scenario for twenty-line carts to the release gate. The incident was not caused by the payment provider or database saturation.",
+    "addedAt": "2026-11-19T09:00:00+00:00"
+  },
+  {
+    "id": "ef3221bc-62b6-41a8-a4ac-22dd69214cb7",
+    "title": "Runbook: Elevated authentication failures",
+    "source": "Sample operations runbook",
+    "content": "When the authentication failure rate exceeds two percent for five minutes, first separate token-validation errors from credential errors. A spike in signature validation failures usually means the API instances have stale signing keys. Confirm the active key identifier in the identity service and compare it with the key identifier cached by the API. Force a key-set refresh before restarting any service. The API refreshes signing keys every fifteen minutes and retains the previous key for one hour. If refresh fails, verify outbound access to the identity discovery endpoint. Do not disable signature validation. Credential failures should instead be checked against rate limiting, account locks, and the login database. Escalate to the identity team when key refresh fails in two regions or the discovery endpoint is unavailable for more than ten minutes.",
+    "addedAt": "2026-11-20T10:30:00+00:00"
+  },
+  {
+    "id": "e2257903-0edf-42c1-a60d-cb81ce350da4",
+    "title": "ADR-027: Order event delivery guarantees",
+    "source": "Sample architecture decision record",
+    "content": "Order events use at-least-once delivery through the message broker. Consumers must therefore be idempotent and store the event identifier with the business transaction. Exactly-once delivery was rejected because it couples services to broker-specific transactions and does not protect side effects in external systems. The order API writes the order and an outbox record in one database transaction. A background publisher sends pending outbox records and marks them dispatched only after broker acknowledgement. Consumers that receive the same event identifier more than once return success without repeating the business operation. Outbox records older than ten minutes trigger an alert. Records are retained for fourteen days for investigation and replay. Event schemas are versioned and additive changes are preferred.",
+    "addedAt": "2026-10-04T13:00:00+00:00"
+  },
+  {
+    "id": "5c9675be-738a-4ae6-9f8f-25100d707a8e",
+    "title": "Payments service deployment guide",
+    "source": "Sample engineering handbook",
+    "content": "The payments service uses a canary deployment. Five percent of production traffic is routed to the new revision for ten minutes. Promotion requires an error rate below 0.5 percent, p95 latency below 700 ms, and no increase in payment-provider declines compared with the control revision. Database migrations must be backward compatible because old and new revisions run simultaneously. Destructive schema changes require a separate cleanup release after all instances use the new schema. If a canary gate fails, traffic automatically returns to the stable revision; engineers should preserve logs and traces before deleting the failed revision. Production secrets are loaded through managed identity and must never be stored in configuration files or deployment manifests.",
+    "addedAt": "2026-11-02T08:15:00+00:00"
+  }
+]

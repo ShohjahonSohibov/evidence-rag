@@ -1,0 +1,11 @@
+bin/
+obj/
+.idea/
+.vscode/
+.DS_Store
+data/knowledge-base.json
+.env
+*.user
+*.suo
+.taste-skill/
+tiles/
